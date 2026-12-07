@@ -8,7 +8,8 @@
 
 Pod::Spec.new do |s|
   s.name             = 'Zealot'
-  s.version          = '0.3.0'
+  # The version is defined once in Zealot/Classes/Version.swift; the SDK reports it in the `sdk` query parameter.
+  s.version          = File.read(File.join(__dir__, 'Zealot/Classes/Version.swift'))[/static let version = "(.+)"/, 1]
   s.summary          = 'App new beta version check for zealot. Learn more at https://zealot.ews.im'
   s.homepage         = 'https://zealot.ews.im'
   s.license          = { :type => 'MIT', :file => 'LICENSE' }
@@ -16,7 +17,8 @@ Pod::Spec.new do |s|
   s.source           = { :git => 'https://github.com/tryzealot/zealot-ios.git', :tag => s.version.to_s }
   s.swift_version    = '5.1'
 
-  s.ios.deployment_target = '8.0'
+  # Keep in sync with `platforms` in Package.swift.
+  s.ios.deployment_target = '12.0'
 
   s.source_files = 'Zealot/Classes/**/*.swift'
   s.resource_bundles = { "Zealot" => ["Zealot/Localizable/*.lproj/*.strings"] }

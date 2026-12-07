@@ -89,14 +89,11 @@ final class TextViewController: UIViewController {
 class WindowHandler: NSObject {
     static let shared = WindowHandler()
     var window: UIWindow?
-    var mainWindow: UIWindow!
+    /// The window that was key before the alert was shown; it becomes key again on dismiss.
+    weak var mainWindow: UIWindow?
 
     @objc func present(viewController: UIViewController) {
-        if self.window != nil {
-            return
-        }
-
-        guard let currentWindow = currentMainWindow() else {
+        guard window == nil, let currentWindow = currentMainWindow() else {
             return
         }
         mainWindow = currentWindow
@@ -118,25 +115,32 @@ class WindowHandler: NSObject {
     }
 
     @objc func dismiss() {
-        window?.isHidden = true
-        window?.removeFromSuperview()
+        // Repeated calls, or a call without a presented alert, must not re-key any window.
+        guard let alertWindow = window else {
+            return
+        }
+
+        alertWindow.isHidden = true
         window = nil
-        mainWindow?.makeKeyAndVisible()
+        // The alert window lives in the main window's scene, so re-keying the main window
+        // does not move focus to another scene. Skip it if that window is gone or hidden.
+        if let mainWindow = mainWindow, !mainWindow.isHidden {
+            mainWindow.makeKeyAndVisible()
+        }
         mainWindow = nil
     }
 }
 
 private extension WindowHandler {
-    /// The window the alert is shown on top of: the key window of the foreground active scene
-    /// on iOS 13+, the first application window otherwise.
+    /// The window the alert is shown on top of: on iOS 13+ the key window of the foreground active scene
+    /// (UIKit connects a scene even for apps without a scene manifest), the first application window before iOS 13.
     func currentMainWindow() -> UIWindow? {
         if #available(iOS 13.0, *) {
             let windowScenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
             let activeScene = windowScenes.first { $0.activationState == .foregroundActive } ?? windowScenes.first
-            if let window = activeScene?.windows.first(where: { $0.isKeyWindow }) ?? activeScene?.windows.first {
-                return window
-            }
+            return activeScene?.windows.first { $0.isKeyWindow } ?? activeScene?.windows.first
+        } else {
+            return UIApplication.shared.windows.first
         }
-        return UIApplication.shared.windows.first
     }
 }

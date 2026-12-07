@@ -7,6 +7,7 @@ let package = Package(
     name: "Zealot",
     defaultLocalization: "en",
     platforms: [
+        // Keep in sync with `s.ios.deployment_target` in Zealot.podspec.
         .iOS(.v12),
     ],
     products: [

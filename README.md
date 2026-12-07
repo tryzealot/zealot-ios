@@ -33,7 +33,7 @@ pod install
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/tryzealot/zealot-ios.git", branch: "master")
+    .package(url: "https://github.com/tryzealot/zealot-ios.git", from: "0.3.0")
 ]
 ```
 
