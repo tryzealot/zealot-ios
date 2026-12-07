@@ -96,9 +96,18 @@ class WindowHandler: NSObject {
             return
         }
 
-        mainWindow = UIApplication.shared.windows[0]
+        guard let currentWindow = currentMainWindow() else {
+            return
+        }
+        mainWindow = currentWindow
 
-        let aWindow = UIWindow(frame: UIScreen.main.bounds)
+        let aWindow: UIWindow
+        if #available(iOS 13.0, *), let windowScene = currentWindow.windowScene {
+            // In a scene-based app a window without a scene is never displayed.
+            aWindow = UIWindow(windowScene: windowScene)
+        } else {
+            aWindow = UIWindow(frame: UIScreen.main.bounds)
+        }
         aWindow.backgroundColor = UIColor.clear
         aWindow.rootViewController = UIViewController()
         self.window = aWindow
@@ -112,7 +121,22 @@ class WindowHandler: NSObject {
         window?.isHidden = true
         window?.removeFromSuperview()
         window = nil
-        mainWindow.makeKeyAndVisible()
+        mainWindow?.makeKeyAndVisible()
         mainWindow = nil
+    }
+}
+
+private extension WindowHandler {
+    /// The window the alert is shown on top of: the key window of the foreground active scene
+    /// on iOS 13+, the first application window otherwise.
+    func currentMainWindow() -> UIWindow? {
+        if #available(iOS 13.0, *) {
+            let windowScenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            let activeScene = windowScenes.first { $0.activationState == .foregroundActive } ?? windowScenes.first
+            if let window = activeScene?.windows.first(where: { $0.isKeyWindow }) ?? activeScene?.windows.first {
+                return window
+            }
+        }
+        return UIApplication.shared.windows.first
     }
 }

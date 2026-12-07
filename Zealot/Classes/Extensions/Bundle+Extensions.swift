@@ -9,7 +9,7 @@ import Foundation
 
 extension Bundle {
     final class func localizedString(forKey key: String) -> String {
-        guard var path = zealotBundlePath() else {
+        guard let path = zealotBundlePath() else {
             return key
         }
 
@@ -29,7 +29,8 @@ private extension Bundle {
     /// - Returns: The bundle's path or `nil`.
     final class func zealotBundlePath() -> String? {
 #if SWIFT_PACKAGE
-        return Bundle.module.path(forResource: "\(Zealot.self)", ofType: Constants.bundleExtension)
+        // SwiftPM puts the `.lproj` folders directly into the resource bundle, there is no nested `Zealot.bundle`.
+        return Bundle.module.bundlePath
 #else
         return Bundle(for: Zealot.self).path(forResource: "\(Zealot.self)", ofType: Constants.bundleExtension)
 #endif
