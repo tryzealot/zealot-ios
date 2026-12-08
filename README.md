@@ -25,6 +25,18 @@ pod 'Zealot', :git => 'https://github.com/tryzealot/zealot-ios.git', :branch => 
 pod install
 ```
 
+### Swift Package Manager
+
+在 Xcode 中选择 `File > Add Package Dependencies…`，输入仓库地址 `https://github.com/tryzealot/zealot-ios.git`。
+
+或者把它加到 `Package.swift` 的 `dependencies`:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/tryzealot/zealot-ios.git", from: "0.3.0")
+]
+```
+
 ## 使用
 
 1. 在 AppDelegate 文件t引入 Zealot 框架头：

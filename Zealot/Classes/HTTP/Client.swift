@@ -67,9 +67,6 @@ extension Client {
     }
 
     var sdkInfo: String {
-        let zealotVersion = Bundle(for: type(of: self))
-                .object(forInfoDictionaryKey: "CFBundleShortVersionString") as! String
-
-        return "ios-\(zealotVersion)"
+        return "ios-\(ZealotSDK.version)"
     }
 }
