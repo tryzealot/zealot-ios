@@ -132,15 +132,19 @@ class WindowHandler: NSObject {
 }
 
 private extension WindowHandler {
-    /// The window the alert is shown on top of: on iOS 13+ the key window of the foreground active scene
-    /// (UIKit connects a scene even for apps without a scene manifest), the first application window before iOS 13.
+    /// The window the alert is shown on top of: on iOS 13+ the key window of the foreground active scene,
+    /// otherwise the first application window.
+    ///
+    /// The fallback covers a window that is not attached to any `UIWindowScene`, e.g. an app without
+    /// `UIApplicationSceneManifest` on an iOS version that does not wrap it in an implicit scene.
     func currentMainWindow() -> UIWindow? {
         if #available(iOS 13.0, *) {
             let windowScenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
             let activeScene = windowScenes.first { $0.activationState == .foregroundActive } ?? windowScenes.first
-            return activeScene?.windows.first { $0.isKeyWindow } ?? activeScene?.windows.first
-        } else {
-            return UIApplication.shared.windows.first
+            if let window = activeScene?.windows.first(where: { $0.isKeyWindow }) ?? activeScene?.windows.first {
+                return window
+            }
         }
+        return UIApplication.shared.windows.first
     }
 }

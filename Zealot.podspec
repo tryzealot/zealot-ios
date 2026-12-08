@@ -9,7 +9,11 @@
 Pod::Spec.new do |s|
   s.name             = 'Zealot'
   # The version is defined once in Zealot/Classes/Version.swift; the SDK reports it in the `sdk` query parameter.
-  s.version          = File.read(File.join(__dir__, 'Zealot/Classes/Version.swift'))[/static let version = "(.+)"/, 1]
+  version_file = File.join(__dir__, 'Zealot/Classes/Version.swift')
+  sdk_version = File.read(version_file)[/static let version = "([^"]+)"/, 1]
+  raise "Cannot read the SDK version from #{version_file}" if sdk_version.nil?
+
+  s.version          = sdk_version
   s.summary          = 'App new beta version check for zealot. Learn more at https://zealot.ews.im'
   s.homepage         = 'https://zealot.ews.im'
   s.license          = { :type => 'MIT', :file => 'LICENSE' }
