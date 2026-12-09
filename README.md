@@ -13,7 +13,7 @@
 Add the SDK to your `Podfile`:
 
 ```ruby
-pod 'Zealot', :git => 'https://github.com/tryzealot/zealot-ios.git', :branch => 'master'
+pod 'Zealot', :git => 'https://github.com/tryzealot/zealot-ios.git', :branch => 'main'
 ```
 
 Then install:
