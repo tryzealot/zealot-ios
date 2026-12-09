@@ -92,6 +92,10 @@ class WindowHandler: NSObject {
     /// The window that was key before the alert was shown; it becomes key again on dismiss.
     weak var mainWindow: UIWindow?
 
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
     @objc func present(viewController: UIViewController) {
         guard window == nil, let currentWindow = currentMainWindow() else {
             return
@@ -109,6 +113,17 @@ class WindowHandler: NSObject {
         aWindow.rootViewController = UIViewController()
         self.window = aWindow
 
+        if #available(iOS 13.0, *) {
+            // A swipe-down dismissal bypasses the Done / Next time actions.
+            viewController.presentationController?.delegate = self
+        }
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(applicationDidEnterBackground),
+            name: UIApplication.didEnterBackgroundNotification,
+            object: nil
+        )
+
         window?.windowLevel = UIWindow.Level.alert
         window?.makeKeyAndVisible()
         window?.rootViewController?.present(viewController, animated: true, completion: nil)
@@ -120,6 +135,11 @@ class WindowHandler: NSObject {
             return
         }
 
+        NotificationCenter.default.removeObserver(
+            self,
+            name: UIApplication.didEnterBackgroundNotification,
+            object: nil
+        )
         alertWindow.isHidden = true
         window = nil
         // The alert window lives in the main window's scene, so re-keying the main window
@@ -128,6 +148,17 @@ class WindowHandler: NSObject {
             mainWindow.makeKeyAndVisible()
         }
         mainWindow = nil
+    }
+
+    @objc private func applicationDidEnterBackground() {
+        dismiss()
+    }
+}
+
+@available(iOS 13.0, *)
+extension WindowHandler: UIAdaptivePresentationControllerDelegate {
+    func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+        dismiss()
     }
 }
 

@@ -1,0 +1,55 @@
+{
+  "app_name": "Demo Beta iOS",
+  "bundle_id": "im.demo.app",
+  "git_url": "https://github.com/tryzealot/zealot",
+  "app": { "id": 1, "name": "Demo" },
+  "scheme": { "id": 7, "name": "Beta", "new_build_callout": true, "retained_builds": 0 },
+  "releases": [
+    {
+      "id": 103,
+      "version": 3,
+      "app_name": "Demo Beta iOS",
+      "bundle_id": "im.demo.app",
+      "release_version": "2.0.0",
+      "build_version": "3",
+      "source": "API",
+      "branch": "main",
+      "git_commit": "bc58e308dd1caf2226a402291839afbbdabcabf0",
+      "ci_url": null,
+      "size": 392173,
+      "platform": "iOS",
+      "device_type": "iPhone",
+      "icon_url": "https://tryzealot.ews.im/assets/zealot-icon-123e8c86.png",
+      "install_url": "itms-services://?action=download-manifest&url=https://tryzealot.ews.im/demo-channel-key/103/install.plist",
+      "changelog": [
+        { "date": "2024-03-01 12:00:00 +0800", "author": "icyleaf", "email": "icyleaf@example.com", "message": "fixes bugs" },
+        { "message": "", "author": null, "date": null },
+        { "message": "plain entry without author/date" }
+      ],
+      "text_changelog": "- fixes bugs\n- plain entry without author/date",
+      "custom_fields": [{ "icon": "fa-solid fa-flag", "name": "Country", "value": "China" }],
+      "created_at": "2024-03-01T04:00:00.000Z"
+    },
+    {
+      "id": 102,
+      "version": 2,
+      "app_name": "Demo Beta iOS",
+      "bundle_id": "im.demo.app",
+      "release_version": "1.1.0",
+      "build_version": "2",
+      "source": "API",
+      "branch": "main",
+      "git_commit": "abc123",
+      "ci_url": null,
+      "size": 390000,
+      "platform": "iOS",
+      "device_type": "iPhone",
+      "icon_url": "https://tryzealot.ews.im/assets/zealot-icon-123e8c86.png",
+      "install_url": "itms-services://?action=download-manifest&url=https://tryzealot.ews.im/demo-channel-key/102/install.plist",
+      "changelog": [{ "message": "bump 1.1" }],
+      "text_changelog": "- bump 1.1",
+      "custom_fields": [],
+      "created_at": "2024-02-01T04:00:00.000Z"
+    }
+  ]
+}

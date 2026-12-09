@@ -7,38 +7,14 @@
 
 import Foundation
 
-struct Channel: Decodable {
-    private enum CodingKeys: String, CodingKey {
-        case releases
-    }
-    
-    let releases: [Release]
-    
-    struct Release: Decodable {
-        private enum CodingKeys: String, CodingKey {
-            case version
-            case releaseVersion = "release_version"
-            case buildVersion = "build_version"
-            case bundleId = "bundle_id"
-            case appName = "app_name"
-            case installUrl = "install_url"
-            case changelog
-        }
-        
-        let version: Int
-        let releaseVersion: String
-        let buildVersion: String
-        let appName: String
-        let bundleId: String
-        let installUrl: String
-        let changelog: [Changelog]
-    }
-    
-    struct Changelog: Decodable {
-        private enum CodingKeys: String, CodingKey {
-            case message
-        }
-        
-        let message: String
-    }
-}
+#if SWIFT_PACKAGE
+import ZealotPresentation
+
+// The response models live in the UIKit-free presentation target. Under
+// SwiftPM the two targets are separate modules, so the existing UIKit adapters
+// keep their unqualified names through these aliases. CocoaPods compiles both
+// source folders into one module and sees the types directly.
+typealias Channel = ZealotPresentation.Channel
+typealias Release = ZealotPresentation.Release
+typealias ChangelogEntry = ZealotPresentation.ChangelogEntry
+#endif

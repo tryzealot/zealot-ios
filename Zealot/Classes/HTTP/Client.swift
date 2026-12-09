@@ -9,8 +9,8 @@ import Foundation
 
 @objcMembers
 public final class Client {
-    private var endpoint: String
-    private var channelKey: String
+    var endpoint: String
+    var channelKey: String
 
     typealias CompletionHandler = (Result<Channel, ZealotError>) -> Void
 
@@ -20,8 +20,18 @@ public final class Client {
     }
 
     func checkVersion(completion: CompletionHandler?) {
+        requestLatest(releaseVersion: version, buildVersion: buildVersion, completion: completion)
+    }
+
+    /// Requests only Releases newer than the confirmed marker's installed build.
+    /// The Channel Key stays in the request only; it is never persisted.
+    func checkVersion(releaseVersion: String, buildVersion: String, completion: CompletionHandler?) {
+        requestLatest(releaseVersion: releaseVersion, buildVersion: buildVersion, completion: completion)
+    }
+
+    private func requestLatest(releaseVersion: String, buildVersion: String, completion: CompletionHandler?) {
         var component = URLComponents(string: "\(endpoint)/api/apps/latest")!
-        component.queryItems = buildQuery()
+        component.queryItems = buildQuery(releaseVersion: releaseVersion, buildVersion: buildVersion)
 
         let request = URLRequest(url: component.url!)
         let task = URLSession.shared.dataTask(with: request) { data, response, error in
@@ -43,10 +53,14 @@ public final class Client {
     }
 
     func buildQuery() -> [URLQueryItem] {
+        return buildQuery(releaseVersion: version, buildVersion: buildVersion)
+    }
+
+    private func buildQuery(releaseVersion: String, buildVersion: String) -> [URLQueryItem] {
         return [
             URLQueryItem(name: "channel_key", value: channelKey),
             URLQueryItem(name: "bundle_id", value: bundleId),
-            URLQueryItem(name: "release_version", value: version),
+            URLQueryItem(name: "release_version", value: releaseVersion),
             URLQueryItem(name: "build_version", value: buildVersion),
             URLQueryItem(name: "sdk", value: sdkInfo)
         ]
