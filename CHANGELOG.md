@@ -14,6 +14,8 @@ for published versions.
   fixture-driven tests. Network, storage and UI remain thin adapters.
 - Switch the Example app from CocoaPods to a local Swift Package reference, so
   it builds without `pod install` and CI can use the same Xcode project.
+- Remove the stale `_Pods.xcodeproj` symlink and pin the CocoaPods install
+  example to the released tag, matching SwiftPM and the podspec.
 - Document the iOS 12–14 fallback and the sheet configuration in the README.
 
 ## 0.3.0
