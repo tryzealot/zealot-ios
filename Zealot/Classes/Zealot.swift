@@ -7,12 +7,17 @@
 
 import UIKit
 
+#if SWIFT_PACKAGE
+import ZealotPresentation
+#endif
+
 @objcMembers
 public final class Zealot: NSObject {
     public let defaultEnvironment: String = "default"
     public var enviroment: String
     public var endpoint: String
     public var channelKeys: [String: String] = [:]
+    public var sheetConfiguration: SheetConfiguration = SheetConfiguration()
 
     public init(endpoint: String, channelKey: String) {
         self.endpoint = endpoint
@@ -49,7 +54,7 @@ public extension Zealot {
             switch result {
             case .success(let channel):
                 DispatchQueue.main.async {
-                    self.showAlert(channel)
+                    self.handleUpdateCheck(channel)
                 }
             case .failure(_): break  // ignore
             }
@@ -58,25 +63,17 @@ public extension Zealot {
 }
 
 // MARK: - Alert
-private extension Zealot {
+extension Zealot {
     func showAlert(_ channel: Channel) {
         guard channel.releases.count > 0 else { return }
-        let alertController = createAlertVC(releases: channel.releases)
+        let alertController = createAlertVC(releases: channel.releases, channel: channel)
         WindowHandler.shared.present(viewController: alertController)
     }
 
-    func updateAlertAction(url: String) -> UIAlertAction {
+    func updateAlertAction(release: Release, channel: Channel) -> UIAlertAction {
         let title = Bundle.localizedString(forKey: "Update")
-        return UIAlertAction(title: title, style: .default) { (UIAlertAction) in
-            guard let installUrl = URL(string: url) else { return }
-            if #available(iOS 10.0, *) {
-                UIApplication.shared.open(installUrl, options: [:]) { _ in
-                    WindowHandler.shared.dismiss()
-                }
-            } else {
-                WindowHandler.shared.dismiss()
-                UIApplication.shared.openURL(installUrl)
-            }
+        return UIAlertAction(title: title, style: .default) { [self] _ in
+            install(release: release, channel: channel)
         }
     }
 
@@ -87,14 +84,12 @@ private extension Zealot {
         }
     }
 
-    func createAlertVC(releases: [Channel.Release]) -> UIAlertController {
+    func createAlertVC(releases: [Release], channel: Channel) -> UIAlertController {
         let release = releases[0]
 
         let title = Bundle.localizedString(forKey: "Update Available")
         let message = "\(release.releaseVersion) (\(release.buildVersion))"
-        let changelog = generateChangelog(releases: releases)
-
-
+        let changelog = numberedChangelog(releases)
 
         let alert = UIAlertController(title: title,
                                                 message: message,
@@ -102,7 +97,7 @@ private extension Zealot {
 
         alert.setMaxHeight(UIScreen.main.bounds.height / 2)
         alert.addTextView(text: changelog)
-        alert.addAction(updateAlertAction(url: release.installUrl))
+        alert.addAction(updateAlertAction(release: release, channel: channel))
         alert.addAction(cancelAlertAction())
 
         return alert
@@ -111,21 +106,6 @@ private extension Zealot {
 
 // MARK: - Helper methods
 private extension Zealot {
-    func generateChangelog(releases: [Channel.Release]) -> String {
-        var changelogMessage = [String]()
-        var number = 1
-        for release in releases {
-            for changelog in release.changelog {
-                if changelog.message.isEmpty { continue }
-
-                changelogMessage.append("\(number). \(changelog.message)")
-                number += 1
-            }
-        }
-
-        return changelogMessage.joined(separator: "\n")
-    }
-
     func useChannelKey() throws -> String {
         guard let channelKey = channelKeys[enviroment] else {
             let defaultChannelkey = channelKeys[defaultEnvironment]

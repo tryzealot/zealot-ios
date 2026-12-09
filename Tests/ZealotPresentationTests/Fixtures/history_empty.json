@@ -1,0 +1,8 @@
+{
+  "app_name": "Demo Beta iOS",
+  "bundle_id": "im.demo.app",
+  "git_url": "https://github.com/tryzealot/zealot",
+  "app": { "id": 1, "name": "Demo" },
+  "scheme": { "id": 7, "name": "Beta", "new_build_callout": true, "retained_builds": 0 },
+  "releases": []
+}

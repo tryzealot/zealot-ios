@@ -16,11 +16,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-
-        let zealot = Zealot(endpoint: "http://localhost:3000",
-                            channelKey: "f9723ff4b82b66e359ee6216180e1a0d")
-        zealot.checkVersion()
-        
+        // The sample view controller owns configuration and triggers checks.
         return true
     }
 

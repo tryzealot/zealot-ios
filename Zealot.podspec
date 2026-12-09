@@ -24,6 +24,6 @@ Pod::Spec.new do |s|
   # Keep in sync with `platforms` in Package.swift.
   s.ios.deployment_target = '12.0'
 
-  s.source_files = 'Zealot/Classes/**/*.swift'
+  s.source_files = ['Zealot/Classes/**/*.swift', 'Zealot/Presentation/**/*.swift']
   s.resource_bundles = { "Zealot" => ["Zealot/Localizable/*.lproj/*.strings"] }
 end
